@@ -15,6 +15,8 @@ _TEXT_ARGUMENT_COMMANDS = (
     "author",
 )
 
+_LITERAL_ENVIRONMENTS = {"verbatim", "lstlisting", "minted"}
+
 _SYNTAX_HEAVY_ENVIRONMENTS = {
     "tabular",
     "tabular*",
@@ -29,9 +31,6 @@ _SYNTAX_HEAVY_ENVIRONMENTS = {
     "multline*",
     "eqnarray",
     "eqnarray*",
-    "verbatim",
-    "lstlisting",
-    "minted",
     "tikzpicture",
 }
 
@@ -101,6 +100,9 @@ def _update_environment_stack(line: str, env_stack: list[str]) -> None:
 
 def _sanitize_prose_line(line: str, env_stack: list[str]) -> str:
     """Escape unsafe prose characters without touching syntax-heavy blocks."""
+    if any(env in _LITERAL_ENVIRONMENTS for env in env_stack):
+        return line
+
     result = line
     for command in _TEXT_ARGUMENT_COMMANDS:
         result = _sanitize_command_text_argument(result, command)
